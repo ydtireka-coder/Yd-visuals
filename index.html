@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="am" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YD visual — የሰርግ ፎቶ እና ቪዲዮ ፓኬጆች</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Ethiopic"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0b0b0d',
+                        charcoal: '#141418',
+                        surface: '#1c1c22',
+                        gold: {
+                            DEFAULT: '#d4af37',
+                            light: '#f3d27a',
+                            dark: '#9e7d1c',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Custom luxury styling, album lightbox, and hidden admin mode indicators */
+        :root {
+            --bg-main: #0b0b0d;
+            --bg-card: #16161b;
+            --gold: #d4af37;
+            --gold-light: #f3d27a;
+            --text-main: #f5f5f7;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: "Noto Sans Ethiopic", "Inter", sans-serif;
+            overflow-x: hidden;
+        }
+
+        .hero-backdrop {
+            background:
+                radial-gradient(circle at top center, rgba(212, 175, 55, 0.18) 0%, rgba(11, 11, 13, 0.92) 60%),
+                linear-gradient(180deg, rgba(11, 11, 13, 0.72) 0%, rgba(11, 11, 13, 0.98) 100%),
+                url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #f9e29c 0%, #d4af37 55%, #b38b22 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #f3d27a 0%, #d4af37 60%, #b58d24 100%);
+            color: #0b0b0d;
+            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.25);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .gold-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(212, 175, 55, 0.38);
+            filter: brightness(1.04);
+        }
+
+        .package-card {
+            background: linear-gradient(180deg, #19191f 0%, #121216 100%);
+            border: 1px solid rgba(212, 175, 55, 0.24);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .package-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(212, 175, 55, 0.65);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+        }
+
+        .package-card.vip-card {
+            border-color: rgba(243, 210, 122, 0.55);
+            box-shadow: 0 12px 32px rgba(212, 175, 55, 0.12);
+        }
+
+        .gallery-card img {
+            transition: transform 0.45s ease;
+        }
+
+        .gallery-card:hover img {
+            transform: scale(1.06);
+        }
+
+        /* Admin Edit Mode Highlighting */
+        body.admin-editing [data-editable="true"] {
+            outline: 1px dashed rgba(243, 210, 122, 0.75);
+            outline-offset: 3px;
+            border-radius: 6px;
+            cursor: text;
+        }
+
+        body.admin-editing [data-editable="true"]:focus {
+            outline: 2px solid #f3d27a;
+            background-color: rgba(212, 175, 55, 0.12);
+        }
+
+        body.admin-editing .editable-photo-wrap {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .admin-only-btn {
+            display: none;
+        }
+
+        body.admin-editing .admin-only-btn {
+            display: inline-flex;
+        }
+
+        /* Strictly hide photo replacement button unless secret Admin Mode is active */
+        body:not(.admin-editing) #lightbox-admin-cam-btn,
+        body:not(.admin-editing) .admin-only-btn {
+            display: none !important;
+        }
+
+        body.admin-editing #lightbox-photo-img {
+            cursor: pointer;
+        }
+
+        /* Album Lightbox Overlay */
+        #album-lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(6, 6, 8, 0.96);
+            backdrop-filter: blur(8px);
+        }
+
+        #album-lightbox.open {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-obsidian">
+
+    <!-- Secret Admin Top Toolbar (Hidden until unlocked with PIN 1234) -->
+    <div id="admin-toolbar" class="hidden sticky top-0 z-50 w-full bg-zinc-950/95 border-b border-gold/50 px-4 py-3 shadow-2xl">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-sm font-semibold text-gold-light">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>ድብቅ የማስተካከያ ሁኔታ (Admin Mode) — ጽሑፍ፣ ዋጋ፣ ስልክ ወይም ፎቶ ይንኩ</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="admin-save-btn" onclick="saveAdminChanges()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition cursor-pointer">
+                    💾 አስቀምጥ (Save)
+                </button>
+                <button type="button" id="admin-reset-btn" onclick="resetAdminChanges()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-600 font-semibold text-sm transition cursor-pointer">
+                    ↺ ወደ ነበረው መልስ
+                </button>
+                <button type="button" id="admin-exit-btn" onclick="exitAdminMode()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition cursor-pointer">
+                    ✕ ዝጋ (Exit)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-gold/20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Secret trigger: tap 5 times or press Ctrl+Shift+E -->
+            <button type="button" id="brand-logo-btn" onclick="handleLogoTap()" title="YD visual" class="flex items-center gap-3 text-left group focus:outline-none cursor-pointer">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-light via-gold to-gold-dark p-[1.5px] shadow-lg">
+                    <div class="w-full h-full rounded-2xl bg-obsidian flex items-center justify-center font-extrabold text-gold-light text-lg tracking-tight">
+                        YD
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span data-editable="true" class="text-lg sm:text-xl font-extrabold tracking-wide gold-gradient-text">YD visual</span>
+                        <span class="text-gold text-sm">✨</span>
+                    </div>
+                    <p data-editable="true" class="text-xs text-zinc-400 hidden sm:block">የሰርግ ፎቶ እና ቪዲዮ ፕሮዳክሽን</p>
+                </div>
+            </button>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-300">
+                <a href="#packages" class="hover:text-gold-light transition">ፓኬጆች</a>
+                <a href="#gallery" class="hover:text-gold-light transition">የፎቶ አልበም</a>
+                <a href="#notes" class="hover:text-gold-light transition">ማሳሰቢያ</a>
+                <a href="#booking" class="hover:text-gold-light transition">ቀን ይያዙ</a>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="tel:+251904787822" onclick="revealCallNumbers(event)" class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-gold/50 text-gold-light hover:bg-gold/10 text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                    📞 አሁኑኑ ይደውሉ
+                </a>
+                <a href="#booking" class="gold-btn px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap">
+                    ቀን ይያዙ
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-backdrop border-b border-gold/20 py-16 sm:py-24 px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/10 border border-gold/30 text-gold-light text-xs sm:text-sm font-semibold mb-6">
+                <span>✨</span>
+                <span data-editable="true">YD visual — የሰርግ ፎቶ እና ቪዲዮ ፓኬጆች</span>
+            </div>
+
+            <h1 data-editable="true" class="text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight text-white mb-5">
+                የሕይወታችሁን ውብ ቀን በጥራት እና በዘመናዊ መልክ እንቀርጻለን
+            </h1>
+
+            <p data-editable="true" class="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-3xl mx-auto mb-8">
+                ውድ ደንበኞቻችን የሕይወታችሁን ውብ ቀን በጥራት እና በዘመናዊ መልክ ለመቅረፅ ያዘጋጀናቸውን ፓኬጆች ከዚህ በታች ይመልከቱ
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <a href="#packages" class="gold-btn px-6 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold">
+                    ፓኬጆችን ይመልከቱ
+                </a>
+                <a href="tel:+251904787822" onclick="revealCallNumbers(event)" class="px-6 py-3.5 rounded-2xl bg-surface/90 hover:bg-surface border border-gold/40 text-gold-light text-sm sm:text-base font-bold transition">
+                    📞 አሁኑኑ ይደውሉ
+                </a>
+            </div>
+
+            <!-- Direct Call Numbers Box -->
+            <div id="call-numbers-panel" class="mt-6 max-w-xl mx-auto rounded-2xl bg-charcoal/95 border border-gold/35 p-4 text-center shadow-xl">
+                <p data-editable="true" class="text-xs sm:text-sm text-zinc-300 mb-3">
+                    ለመመዝገብ እና ለተጨማሪ መረጃ በቀጥታ ይደውሉ፦
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <a href="tel:+251904787822" class="px-4 py-2 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/50 text-gold-light font-extrabold text-sm sm:text-base transition">
+                        📞 <span data-editable="true">0904787822</span>
+                    </a>
+                    <a href="tel:+251722541562" class="px-4 py-2 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/50 text-gold-light font-extrabold text-sm sm:text-base transition">
+                        📞 <span data-editable="true">0722541562</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Packages Section -->
+    <section id="packages" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+            <span class="text-xs uppercase tracking-widest font-bold text-gold">Wedding Packages</span>
+            <h2 data-editable="true" class="text-2xl sm:text-4xl font-extrabold text-white mt-2 mb-3">
+                የሰርግ ፎቶ እና ቪዲዮ ፓኬጆች
+            </h2>
+            <p data-editable="true" class="text-sm sm:text-base text-zinc-400">
+                ለሰርግዎ ፍላጎት እና ቅጥ የሚስማማውን የSilver፣ Gold ወይም VIP ፓኬጅ ይምረጡ።
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch">
+
+            <!-- 1. Silver Package -->
+            <article class="package-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-zinc-800 text-zinc-200 border border-zinc-600">
+                            🥈 1. መሠረታዊ ፓኬጅ (Silver Package)
+                        </span>
+                    </div>
+                    <div class="mb-6 pb-5 border-b border-zinc-800">
+                        <div class="text-xs text-zinc-400 mb-1">💰 ዋጋ፦</div>
+                        <div data-editable="true" class="text-3xl sm:text-4xl font-extrabold gold-gradient-text">40ሺ ብር</div>
+                    </div>
+
+                    <ul class="space-y-3 text-sm text-zinc-200 leading-relaxed">
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ሽፋን፦ የሰርጉ ዕለት (ሙሉ ቀን)</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ባለሙያ፦ 1 ፎቶግራፈር እና 1 ቪዲዮግራፈር</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ፎቶ ከ 200/250 የተስተካከሉ (Edited) ፎቶዎች</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">Thank you card 50 and digital invitation link</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ቪዲዮ፦ ሙሉ የሰርግ ቪዲዮ + 2 ደቂቃ (Highlight) video</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ማስረከቢያ፦ በፍላሽ (Flash Drive) እና በኦንላይን (Google Drive)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-zinc-800/80">
+                    <button type="button" onclick="selectPackageAndScroll('መሠረታዊ ፓኬጅ (Silver Package) - 40ሺ ብር')" class="w-full py-3.5 px-5 rounded-2xl bg-zinc-800 hover:bg-gold hover:text-obsidian text-gold-light font-extrabold text-sm transition cursor-pointer">
+                        Silver ፓኬጅ ይምረጡ
+                    </button>
+                </div>
+            </article>
+
+            <!-- 2. Gold Package -->
+            <article class="package-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40">
+                            🥇 2. መካከለኛ ፓኬጅ (Gold Package)
+                        </span>
+                    </div>
+                    <div class="mb-6 pb-5 border-b border-zinc-800">
+                        <div class="text-xs text-zinc-400 mb-1">💰 ዋጋ፦</div>
+                        <div data-editable="true" class="text-3xl sm:text-4xl font-extrabold gold-gradient-text">60ሺ ብር</div>
+                    </div>
+
+                    <ul class="space-y-3 text-sm text-zinc-200 leading-relaxed">
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ሽፋን፦ የሰርጉ ዕለት ሙሉ ቀን (ከቤት ዝግጅት እስከ ፕሮግራሙ መጨረሻ)</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ባለሙያ፦ 1 ዋና ፎቶግራፈር + 1 ዋና ቪዲዮግራፈር (በጊምባል)</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ፎቶ 350/400 + 100 የታተመ hard copy ፎቶ</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ሳይን board and 80x60 shainer board</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">mesk photo 200 and video</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">thank you card 100 and digital invitation link</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ቪዲዮ ሙሉ ቪዲዮ + 3 ሃይላይት tiktok/instagram video</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ማስረከቢያ በፍላሽ (Flash Drive) እና (Google Drive)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-zinc-800/80">
+                    <button type="button" onclick="selectPackageAndScroll('መካከለኛ ፓኬጅ (Gold Package) - 60ሺ ብር')" class="w-full py-3.5 px-5 rounded-2xl bg-amber-500/20 hover:bg-gold hover:text-obsidian text-amber-200 border border-amber-400/40 font-extrabold text-sm transition cursor-pointer">
+                        Gold ፓኬጅ ይምረጡ
+                    </button>
+                </div>
+            </article>
+
+            <!-- 3. VIP Package -->
+            <article class="package-card vip-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-gold/20 text-gold-light border border-gold/60">
+                            👑 3. ሙሉ ፓኬጅ (VIP Package)
+                        </span>
+                    </div>
+                    <div class="mb-6 pb-5 border-b border-zinc-800">
+                        <div class="text-xs text-zinc-400 mb-1">💰 ዋጋ፦</div>
+                        <div data-editable="true" class="text-3xl sm:text-4xl font-extrabold gold-gradient-text">80ሺ ብር</div>
+                    </div>
+
+                    <ul class="space-y-3 text-sm text-zinc-200 leading-relaxed">
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ሽፋን፦ የሰርጉ ዕለት (Pre-wedding) ቀረጻ</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ባለሙያ፦ 2 ፎቶግራፈሮች + 1 ቪዲዮግራፈር + (Drone) ቀረጻ</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ፎቶ 500/700 ፎቶዎች + sain board</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">60x80 shainer board and 40x60 epoxy photo frame</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">100 hard copy</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">Thank you card 150 and invitation link</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ቪዲዮ፦ ሙሉ የሰርግ video 4k</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">Mesk video and photo</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ሲኒማቲክ ሃይላይት video የቲክቶክ / 4 video</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold font-bold mt-0.5">▪️</span>
+                            <span data-editable="true">ማስረከቢያ፦ በተዋበ የስጦታ ቦክስ (Flash እና መልስ 30% discount)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-zinc-800/80">
+                    <button type="button" onclick="selectPackageAndScroll('ሙሉ ፓኬጅ (VIP Package) - 80ሺ ብር')" class="gold-btn w-full py-3.5 px-5 rounded-2xl text-sm font-extrabold cursor-pointer">
+                        👑 VIP ፓኬጅ ይምረጡ
+                    </button>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- 5-Photo Album Gallery Section -->
+    <section id="gallery" class="py-16 sm:py-24 px-4 sm:px-6 bg-charcoal/60 border-y border-gold/15">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs uppercase tracking-widest font-bold text-gold">5-Photo Albums</span>
+                <h2 data-editable="true" class="text-2xl sm:text-4xl font-extrabold text-white mt-2 mb-3">
+                    የሰርግ ፎቶ አልበም (እያንዳንዱ 5 ፎቶ የያዘ)
+                </h2>
+                <p data-editable="true" class="text-sm sm:text-base text-zinc-400">
+                    ማንኛውንም አልበም ሲነኩ በውስጡ ያሉትን 5 ፎቶዎች በቀስት ወይም በጣት በማንሸራተት በትልቁ ይመልከቱ።
+                </p>
+            </div>
+
+            <div id="album-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Album 1 Card -->
+                <div class="gallery-card rounded-3xl overflow-hidden bg-surface border border-gold/25 shadow-lg cursor-pointer" onclick="openAlbumLightbox(0, 0)">
+                    <div class="editable-photo-wrap relative aspect-[4/3] overflow-hidden">
+                        <img id="album-thumb-0" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://placehold.co/800x600/18181d/d4af37?text=YD+visual+Album+1'" alt="የሙሽሮች ቀረጻ አልበም" class="w-full h-full object-cover">
+                        <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-obsidian/85 border border-gold/40 text-gold-light text-xs font-bold">
+                            📸 5 ፎቶዎች
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 data-editable="true" class="font-bold text-white text-base">የሰርግ ቀን ዋና ትዕይንቶች</h3>
+                        <p data-editable="true" class="text-xs text-zinc-400 mt-0.5">የሙሽሮች ፍቅር እና የዕለቱ ድባብ (1/5)</p>
+                    </div>
+                </div>
+
+                <!-- Album 2 Card -->
+                <div class="gallery-card rounded-3xl overflow-hidden bg-surface border border-gold/25 shadow-lg cursor-pointer" onclick="openAlbumLightbox(1, 0)">
+                    <div class="editable-photo-wrap relative aspect-[4/3] overflow-hidden">
+                        <img id="album-thumb-1" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://placehold.co/800x600/18181d/d4af37?text=YD+visual+Album+2'" alt="Pre-wedding እና የቤት ዝግጅት አልበም" class="w-full h-full object-cover">
+                        <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-obsidian/85 border border-gold/40 text-gold-light text-xs font-bold">
+                            📸 5 ፎቶዎች
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 data-editable="true" class="font-bold text-white text-base">Pre-Wedding & ዝግጅት</h3>
+                        <p data-editable="true" class="text-xs text-zinc-400 mt-0.5">ሲኒማቲክ የቅድመ-ሰርግ ፎቶዎች (1/5)</p>
+                    </div>
+                </div>
+
+                <!-- Album 3 Card -->
+                <div class="gallery-card rounded-3xl overflow-hidden bg-surface border border-gold/25 shadow-lg cursor-pointer" onclick="openAlbumLightbox(2, 0)">
+                    <div class="editable-photo-wrap relative aspect-[4/3] overflow-hidden">
+                        <img id="album-thumb-2" src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://placehold.co/800x600/18181d/d4af37?text=YD+visual+Album+3'" alt="የድግስ እና የደስታ ጊዜያት አልበም" class="w-full h-full object-cover">
+                        <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-obsidian/85 border border-gold/40 text-gold-light text-xs font-bold">
+                            📸 5 ፎቶዎች
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 data-editable="true" class="font-bold text-white text-base">የደስታ እና የድግስ ትዕይንቶች</h3>
+                        <p data-editable="true" class="text-xs text-zinc-400 mt-0.5">የቤተሰብ እና የታዳሚዎች ፍቅር (1/5)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Important Notes Section -->
+    <section id="notes" class="py-14 sm:py-20 px-4 sm:px-6 max-w-5xl mx-auto">
+        <div class="rounded-3xl bg-gradient-to-br from-surface via-charcoal to-obsidian border border-gold/35 p-6 sm:p-10 shadow-2xl">
+            <h2 data-editable="true" class="text-xl sm:text-2xl font-extrabold text-gold-light mb-5 flex items-center gap-2">
+                <span>📌 ማሳሰቢያ፦</span>
+            </h2>
+            <ul class="space-y-3.5 text-sm sm:text-base text-zinc-200 leading-relaxed mb-7">
+                <li class="flex items-start gap-3">
+                    <span class="text-gold font-bold">•</span>
+                    <span data-editable="true">ቀን ለመያዝ ከጠቅላላው ዋጋ 70% ቅድመ ክፍያ (Deposit) ይፈጸማል።</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="text-gold font-bold">•</span>
+                    <span data-editable="true">ቀረጻው ካለንበት አከባቢ ውጭ ከሆነ የትራንስፖርት እና የሆቴል ወጪ በደንበኛው ይሸፈናል።</span>
+                </li>
+            </ul>
+
+            <div class="pt-5 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div data-editable="true" class="text-sm sm:text-base font-bold text-white">
+                    📞 ለመመዝገብ እና ለተጨማሪ መረጃ፦ ስልክ ቁጥር <span class="text-gold-light">0904787822</span> / <span class="text-gold-light">0722541562</span>
+                </div>
+                <a href="tel:+251904787822" class="gold-btn px-5 py-2.5 rounded-xl text-sm font-extrabold text-center shrink-0">
+                    📞 አሁኑኑ ይደውሉ
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking & Direct Message Section -->
+    <section id="booking" class="py-16 sm:py-24 px-4 sm:px-6 max-w-3xl mx-auto">
+        <div class="rounded-3xl bg-surface border border-gold/30 p-6 sm:p-10 shadow-2xl">
+            <div class="text-center mb-8">
+                <span class="text-xs uppercase tracking-widest font-bold text-gold">Book Your Date</span>
+                <h2 data-editable="true" class="text-2xl sm:text-3xl font-extrabold text-white mt-2 mb-2">
+                    የሰርግ ቀን ይያዙ / መልእክት ይላኩ
+                </h2>
+                <p data-editable="true" class="text-xs sm:text-sm text-zinc-400">
+                    መረጃዎን ካረጋገጡ በኋላ በ WhatsApp፣ በ Telegram ወይም በ SMS በቀጥታ መላክ ይችላሉ።
+                </p>
+            </div>
+
+            <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-5" novalidate>
+                <div>
+                    <label for="client-name" class="block text-sm font-bold text-zinc-200 mb-1.5">ሙሉ ስም *</label>
+                    <input type="text" id="client-name" placeholder="ስምዎን ያስገቡ" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-zinc-700 focus:border-gold focus:outline-none text-white text-sm">
+                    <p id="err-name" class="hidden text-xs text-rose-400 mt-1">እባክዎ ሙሉ ስምዎን ያስገቡ።</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="client-phone" class="block text-sm font-bold text-zinc-200 mb-1.5">ስልክ ቁጥር *</label>
+                        <input type="tel" id="client-phone" placeholder="09... ወይም 07..." class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-zinc-700 focus:border-gold focus:outline-none text-white text-sm">
+                        <p id="err-phone" class="hidden text-xs text-rose-400 mt-1">እባክዎ ትክክለኛ የስልክ ቁጥር ያስገቡ።</p>
+                    </div>
+                    <div>
+                        <label for="wedding-date" class="block text-sm font-bold text-zinc-200 mb-1.5">የሰርግ ቀን *</label>
+                        <input type="date" id="wedding-date" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-zinc-700 focus:border-gold focus:outline-none text-white text-sm">
+                        <p id="err-date" class="hidden text-xs text-rose-400 mt-1">እባክዎ የሰርግ ቀን ይምረጡ።</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="selected-package" class="block text-sm font-bold text-zinc-200 mb-1.5">የተመረጠ ፓኬጅ *</label>
+                    <select id="selected-package" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-zinc-700 focus:border-gold focus:outline-none text-white text-sm">
+                        <option value="">-- ፓኬጅ ይምረጡ --</option>
+                        <option value="መሠረታዊ ፓኬጅ (Silver Package) - 40ሺ ብር">🥈 1. መሠረታዊ ፓኬጅ (Silver Package) — 40ሺ ብር</option>
+                        <option value="መካከለኛ ፓኬጅ (Gold Package) - 60ሺ ብር">🥇 2. መካከለኛ ፓኬጅ (Gold Package) — 60ሺ ብር</option>
+                        <option value="ሙሉ ፓኬጅ (VIP Package) - 80ሺ ብር">👑 3. ሙሉ ፓኬጅ (VIP Package) — 80ሺ ብር</option>
+                    </select>
+                    <p id="err-package" class="hidden text-xs text-rose-400 mt-1">እባክዎ አንድ ፓኬጅ ይምረጡ።</p>
+                </div>
+
+                <div>
+                    <label for="extra-note" class="block text-sm font-bold text-zinc-200 mb-1.5">ተጨማሪ መልእክት</label>
+                    <textarea id="extra-note" rows="3" placeholder="የሰርጉ ቦታ ወይም ተጨማሪ ፍላጎት ካለዎት ይጻፉ..." class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-zinc-700 focus:border-gold focus:outline-none text-white text-sm"></textarea>
+                </div>
+
+                <button type="submit" class="gold-btn w-full py-4 px-6 rounded-2xl text-sm sm:text-base font-extrabold cursor-pointer">
+                    ✅ ያረጋግጡ እና መልእክት ይላኩ
+                </button>
+            </form>
+
+            <!-- Confirmation & Dispatch Box (Appears only after validation passes) -->
+            <div id="booking-confirmation-box" class="hidden mt-7 rounded-2xl bg-obsidian border border-emerald-500/45 p-5 sm:p-6">
+                <div class="flex items-center gap-2 text-emerald-400 font-extrabold text-sm sm:text-base mb-2">
+                    <span>✅</span>
+                    <span>መረጃዎ ተረጋግጧል! አሁን በሚመችዎ መተግበሪያ ይላኩ፦</span>
+                </div>
+                <pre id="prepared-summary-text" class="whitespace-pre-wrap text-xs sm:text-sm text-zinc-200 bg-charcoal/90 border border-zinc-800 rounded-xl p-3.5 mb-4 font-sans"></pre>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <a id="send-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm transition">
+                        <span>💬</span>
+                        <span>በ WhatsApp ላክ</span>
+                    </a>
+                    <a id="send-telegram-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-sm transition">
+                        <span>✈️</span>
+                        <span>በ Telegram ላክ</span>
+                    </a>
+                    <a id="send-sms-btn" href="#" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm transition">
+                        <span>✉️</span>
+                        <span>በ SMS ላክ</span>
+                    </a>
+                    <button type="button" id="copy-summary-btn" onclick="copyPreparedSummary()" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-gold-light border border-gold/40 font-bold text-sm transition cursor-pointer">
+                        <span>📋</span>
+                        <span id="copy-btn-label">ጽሑፍ ቅዳ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal border-t border-gold/20 py-10 px-4 sm:px-6 text-center">
+        <div class="max-w-4xl mx-auto space-y-3">
+            <div data-editable="true" class="text-lg font-extrabold gold-gradient-text">YD visual ✨</div>
+            <p data-editable="true" class="text-xs sm:text-sm text-zinc-400">
+                የሰርግ ፎቶ እና ቪዲዮ ፓኬጆች • ስልክ፦ 0904787822 / 0722541562
+            </p>
+            <p class="text-xs text-zinc-500">© 2026 YD visual. መብቱ በሕግ የተጠበቀ ነው።</p>
+        </div>
+    </footer>
+
+    <!-- 5-Photo Album Lightbox Modal -->
+    <div id="album-lightbox" role="dialog" aria-modal="true" aria-label="የፎቶ አልበም መመልከቻ" onclick="handleLightboxBackdrop(event)">
+        <button type="button" onclick="closeAlbumLightbox()" aria-label="ዝጋ" class="absolute top-5 right-5 z-20 w-11 h-11 rounded-full bg-zinc-900/90 hover:bg-gold hover:text-obsidian text-white border border-gold/40 flex items-center justify-center text-xl font-bold transition cursor-pointer">
+            ✕
+        </button>
+
+        <div id="lightbox-swipe-zone" class="relative w-full max-w-4xl px-4 flex items-center justify-center">
+            <button type="button" onclick="prevAlbumPhoto()" aria-label="ቀዳሚ ፎቶ" class="z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-900/85 hover:bg-gold hover:text-obsidian text-gold-light border border-gold/40 flex items-center justify-center text-2xl font-bold transition cursor-pointer shrink-0 mr-2 sm:mr-4">
+                ‹
+            </button>
+
+            <div class="flex-1 flex flex-col items-center">
+                <div class="relative inline-block">
+                    <img id="lightbox-photo-img" src="" alt="የሰርግ ፎቶ" onclick="handleLightboxImageClick()" class="max-h-[70vh] w-auto max-w-full rounded-2xl border border-gold/40 shadow-2xl object-contain">
+                    <button type="button" id="lightbox-admin-cam-btn" onclick="openPhotoReplaceModal(currentAlbumIdx, currentPhotoIdx)" aria-label="ፎቶ ቀይር" class="admin-only-btn hidden absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-obsidian/80 hover:bg-gold hover:text-obsidian text-gold-light border border-gold/50 items-center justify-center shadow-lg transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                    </button>
+                </div>
+                <p id="lightbox-photo-caption" class="mt-3 text-xs sm:text-sm text-zinc-300 text-center font-medium"></p>
+            </div>
+
+            <button type="button" onclick="nextAlbumPhoto()" aria-label="ቀጣይ ፎቶ" class="z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-900/85 hover:bg-gold hover:text-obsidian text-gold-light border border-gold/40 flex items-center justify-center text-2xl font-bold transition cursor-pointer shrink-0 ml-2 sm:ml-4">
+                ›
+            </button>
+        </div>
+
+        <div class="mt-4 flex flex-col items-center gap-2.5">
+            <div id="lightbox-counter" class="text-sm font-extrabold text-gold-light tracking-wider">1 / 5</div>
+            <div id="lightbox-dots" class="flex items-center gap-2"></div>
+        </div>
+    </div>
+
+    <!-- Secret PIN Modal (Hidden until triggered) -->
+    <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-surface border border-gold/50 p-6 shadow-2xl">
+            <h3 class="text-lg font-extrabold text-gold-light mb-1">🔐 የማስተካከያ የይለፍ ቃል (PIN)</h3>
+            <p class="text-xs text-zinc-400 mb-4">ለመቀጠል 4-አሃዝ የይለፍ ቃል ያስገቡ።</p>
+            <input type="password" id="admin-pin-input" maxlength="8" placeholder="PIN ያስገቡ" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-zinc-700 focus:border-gold focus:outline-none text-white text-center text-lg tracking-widest mb-2">
+            <p id="admin-pin-error" class="hidden text-xs text-rose-400 text-center mb-3">የተሳሳተ የይለፍ ቃል ነው።</p>
+            <div class="flex items-center gap-2.5 mt-3">
+                <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-bold cursor-pointer">
+                    ሰርዝ
+                </button>
+                <button type="button" onclick="verifyAdminPin()" class="gold-btn flex-1 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer">
+                    ክፈት
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Replacer Modal for Admin Mode -->
+    <div id="photo-replace-modal" style="z-index: 10000;" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-surface border border-gold/50 p-6 shadow-2xl space-y-4">
+            <h3 class="text-lg font-extrabold text-gold-light">🖼️ ፎቶ ይቀይሩ</h3>
+            <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1.5">ከስልክ ወይም ኮምፒውተር ፎቶ ይምረጡ (Upload)</label>
+                <input type="file" id="photo-file-input" accept="image/*" onchange="handlePhotoFileUpload(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gold file:text-obsidian hover:file:bg-gold-light cursor-pointer">
+            </div>
+            <div>
+                <label for="photo-url-input" class="block text-xs font-bold text-zinc-300 mb-1.5">ወይም የፎቶ ሊንክ (URL) ያስገቡ</label>
+                <input type="url" id="photo-url-input" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-zinc-700 focus:border-gold focus:outline-none text-white text-xs">
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closePhotoReplaceModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold cursor-pointer">
+                    ዝጋ
+                </button>
+                <button type="button" onclick="applyPhotoUrlChange()" class="gold-btn px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+                    ፎቶ ቀይር
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'yd_visual_saved_state_v1';
+        const ADMIN_PIN = '1234';
+        const PRIMARY_PHONE = '+251904787822';
+
+        // Three 5-photo albums so clicking any album card opens a full 5-photo gallery
+        let albumsData = [
+            {
+                title: 'የሰርግ ቀን ዋና ትዕይንቶች',
+                photos: [
+                    { src: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80', caption: 'የሰርግ ዕለት ልዩ ጊዜ — ፎቶ 1/5' },
+                    { src: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80', caption: 'የማስታወሻ ዝግጅት — ፎቶ 2/5' },
+                    { src: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=80', caption: 'የሙሽሮች ጥንካሬና ፍቅር — ፎቶ 3/5' },
+                    { src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80', caption: 'ክላሲክ የሰርግ ፎቶ — ፎቶ 4/5' },
+                    { src: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1200&q=80', caption: 'ውብ የሰርግ ማጠቃለያ — ፎቶ 5/5' }
+                ]
+            },
+            {
+                title: 'Pre-Wedding & ዝግጅት',
+                photos: [
+                    { src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80', caption: 'የቅድመ-ሰርግ ቀረጻ — ፎቶ 1/5' },
+                    { src: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=80', caption: 'የተፈጥሮ ብርሃን ቀረጻ — ፎቶ 2/5' },
+                    { src: 'https://images.unsplash.com/photo-1509927083803-4bd519298ac4?auto=format&fit=crop&w=1200&q=80', caption: 'የቤት ውስጥ ዝግጅት — ፎቶ 3/5' },
+                    { src: 'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=1200&q=80', caption: 'ሲኒማቲክ ፍሬም — ፎቶ 4/5' },
+                    { src: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=80', caption: 'Pre-Wedding አልበም — ፎቶ 5/5' }
+                ]
+            },
+            {
+                title: 'የደስታ እና የድግስ ትዕይንቶች',
+                photos: [
+                    { src: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80', caption: 'የደስታ ፈገግታ — ፎቶ 1/5' },
+                    { src: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1200&q=80', caption: 'የቀለበትና የቃል ኪዳን ሰዓት — ፎቶ 2/5' },
+                    { src: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1200&q=80', caption: 'የድግስ ድባብ — ፎቶ 3/5' },
+                    { src: 'https://images.unsplash.com/photo-1507504029902-52a45327a49c?auto=format&fit=crop&w=1200&q=80', caption: 'የታዳሚዎች መስተንግዶ — ፎቶ 4/5' },
+                    { src: 'https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=1200&q=80', caption: 'የዕለቱ ድንቅ ትዝታ — ፎቶ 5/5' }
+                ]
+            }
+        ];
+
+        let currentAlbumIdx = 0;
+        let currentPhotoIdx = 0;
+        let isAdminActive = false;
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+        let targetPhotoAlbumIdx = 0;
+        let targetPhotoItemIdx = 0;
+        let latestPreparedText = '';
+
+        function revealCallNumbers() {
+            const panel = document.getElementById('call-numbers-panel');
+            if (panel) {
+                panel.classList.add('ring-2', 'ring-gold');
+                setTimeout(() => panel.classList.remove('ring-2', 'ring-gold'), 1200);
+            }
+            return true;
+        }
+
+        function selectPackageAndScroll(pkgValue) {
+            const selectEl = document.getElementById('selected-package');
+            if (selectEl) {
+                selectEl.value = pkgValue;
+            }
+            const bookingSection = document.getElementById('booking');
+            if (bookingSection) {
+                bookingSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Booking form validation + confirmation + WhatsApp / Telegram / SMS / Copy actions
+        function handleBookingSubmit(event) {
+            event.preventDefault();
+
+            const nameEl = document.getElementById('client-name');
+            const phoneEl = document.getElementById('client-phone');
+            const dateEl = document.getElementById('wedding-date');
+            const pkgEl = document.getElementById('selected-package');
+            const noteEl = document.getElementById('extra-note');
+
+            const nameVal = nameEl.value.trim();
+            const phoneVal = phoneEl.value.trim();
+            const dateVal = dateEl.value.trim();
+            const pkgVal = pkgEl.value.trim();
+            const noteVal = noteEl.value.trim();
+
+            const errName = document.getElementById('err-name');
+            const errPhone = document.getElementById('err-phone');
+            const errDate = document.getElementById('err-date');
+            const errPkg = document.getElementById('err-package');
+
+            errName.classList.toggle('hidden', Boolean(nameVal));
+            errPhone.classList.toggle('hidden', phoneVal.length >= 9);
+            errDate.classList.toggle('hidden', Boolean(dateVal));
+            errPkg.classList.toggle('hidden', Boolean(pkgVal));
+
+            if (!nameVal || phoneVal.length < 9 || !dateVal || !pkgVal) {
+                return;
+            }
+
+            const messageLines = [
+                'ሰላም YD visual!',
+                'የሰርግ ቀን ለመያዝ እፈልጋለሁ፦',
+                `• ሙሉ ስም፦ ${nameVal}`,
+                `• ስልክ ቁጥር፦ ${phoneVal}`,
+                `• የሰርግ ቀን፦ ${dateVal}`,
+                `• የተመረጠ ፓኬጅ፦ ${pkgVal}`
+            ];
+            if (noteVal) {
+                messageLines.push(`• ተጨማሪ መልእክት፦ ${noteVal}`);
+            }
+
+            latestPreparedText = messageLines.join('\n');
+            const encodedMsg = encodeURIComponent(latestPreparedText);
+
+            const waHref = `https://wa.me/${PRIMARY_PHONE.replace('+', '')}?text=${encodedMsg}`;
+            const tgHref = `https://t.me/share/url?url=${encodeURIComponent('https://ydvisual.et')}&text=${encodedMsg}`;
+            const smsHref = `sms:${PRIMARY_PHONE}?body=${encodedMsg}`;
+
+            document.getElementById('prepared-summary-text').textContent = latestPreparedText;
+            document.getElementById('send-whatsapp-btn').href = waHref;
+            document.getElementById('send-telegram-btn').href = tgHref;
+            document.getElementById('send-sms-btn').href = smsHref;
+            document.getElementById('copy-btn-label').textContent = 'ጽሑፍ ቅዳ';
+
+            const box = document.getElementById('booking-confirmation-box');
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function copyPreparedSummary() {
+            if (!latestPreparedText) return;
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = latestPreparedText;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                document.getElementById('copy-btn-label').textContent = 'ተቀድቷል ✅';
+            } catch (e) {
+                // Fallback handled silently
+            }
+        }
+
+        // 5-Photo Album Lightbox Functions
+        function handleAlbumImageClick(albumIdx, photoIdx) {
+            if (isAdminActive) {
+                openPhotoReplaceModal(albumIdx, photoIdx);
+            } else {
+                openAlbumLightbox(albumIdx, photoIdx);
+            }
+        }
+
+        function handleLightboxImageClick() {
+            if (isAdminActive) {
+                openPhotoReplaceModal(currentAlbumIdx, currentPhotoIdx);
+            }
+        }
+
+        function openAlbumLightbox(albumIdx, photoIdx = 0) {
+            if (!albumsData[albumIdx]) return;
+            currentAlbumIdx = albumIdx;
+            currentPhotoIdx = photoIdx;
+            syncAdminEditButtonVisibility();
+            renderLightboxPhoto();
+            const lb = document.getElementById('album-lightbox');
+            if (lb) {
+                lb.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function syncAdminEditButtonVisibility() {
+            const lbCamBtn = document.getElementById('lightbox-admin-cam-btn');
+            if (!lbCamBtn) return;
+            if (isAdminActive && document.body.classList.contains('admin-editing')) {
+                lbCamBtn.classList.remove('hidden');
+                lbCamBtn.style.display = 'inline-flex';
+            } else {
+                lbCamBtn.classList.add('hidden');
+                lbCamBtn.style.display = 'none';
+            }
+        }
+
+        function syncAdminEditButtonVisibility() {
+            const lbEditBtn = document.getElementById('lightbox-admin-edit-btn');
+            if (!lbEditBtn) return;
+            if (isAdminActive && document.body.classList.contains('admin-editing')) {
+                lbEditBtn.classList.remove('hidden');
+                lbEditBtn.style.display = 'inline-flex';
+            } else {
+                lbEditBtn.classList.add('hidden');
+                lbEditBtn.style.display = 'none';
+            }
+        }
+
+        function closeAlbumLightbox() {
+            const lb = document.getElementById('album-lightbox');
+            if (lb) {
+                lb.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function handleLightboxBackdrop(event) {
+            if (event.target && event.target.id === 'album-lightbox') {
+                closeAlbumLightbox();
+            }
+        }
+
+        function openPhotoReplaceModal(albumIdx, photoIdx = 0) {
+            targetPhotoAlbumIdx = albumIdx;
+            targetPhotoItemIdx = photoIdx;
+            document.getElementById('photo-file-input').value = '';
+            const currentSrc = (albumsData[albumIdx] && albumsData[albumIdx].photos[photoIdx])
+                ? albumsData[albumIdx].photos[photoIdx].src
+                : '';
+            document.getElementById('photo-url-input').value = currentSrc || '';
+            document.getElementById('photo-replace-modal').classList.remove('hidden');
+        }
+
+        function closePhotoReplaceModal() {
+            document.getElementById('photo-replace-modal').classList.add('hidden');
+        }
+
+        function handlePhotoFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                if (!e.target || !e.target.result) return;
+                const img = new Image();
+                img.onload = function () {
+                    const maxDim = 1200;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxDim || height > maxDim) {
+                        if (width >= height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    applyNewAlbumPhotoSrc(targetPhotoAlbumIdx, targetPhotoItemIdx, compressedDataUrl);
+                    closePhotoReplaceModal();
+                };
+                img.onerror = function () {
+                    applyNewAlbumPhotoSrc(targetPhotoAlbumIdx, targetPhotoItemIdx, e.target.result);
+                    closePhotoReplaceModal();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyPhotoUrlChange() {
+            const url = document.getElementById('photo-url-input').value.trim();
+            if (!url) return;
+            applyNewAlbumPhotoSrc(targetPhotoAlbumIdx, targetPhotoItemIdx, url);
+            closePhotoReplaceModal();
+        }
+
+        function applyNewAlbumPhotoSrc(albumIdx, photoIdx, newSrc) {
+            if (albumsData[albumIdx] && albumsData[albumIdx].photos[photoIdx]) {
+                albumsData[albumIdx].photos[photoIdx].src = newSrc;
+            }
+            if (photoIdx === 0) {
+                const thumbImg = document.getElementById(`album-thumb-${albumIdx}`);
+                if (thumbImg) {
+                    thumbImg.src = newSrc;
+                }
+            }
+            const lb = document.getElementById('album-lightbox');
+            if (lb && lb.classList.contains('open') && currentAlbumIdx === albumIdx && currentPhotoIdx === photoIdx) {
+                renderLightboxPhoto();
+            }
+            saveAdminChanges();
+        }
+
+        function nextAlbumPhoto() {
+            const album = albumsData[currentAlbumIdx];
+            if (!album || !album.photos.length) return;
+            currentPhotoIdx = (currentPhotoIdx + 1) % album.photos.length;
+            renderLightboxPhoto();
+        }
+
+        function prevAlbumPhoto() {
+            const album = albumsData[currentAlbumIdx];
+            if (!album || !album.photos.length) return;
+            currentPhotoIdx = (currentPhotoIdx - 1 + album.photos.length) % album.photos.length;
+            renderLightboxPhoto();
+        }
+
+        function renderLightboxPhoto() {
+            const album = albumsData[currentAlbumIdx];
+            const photo = album.photos[currentPhotoIdx];
+            const imgEl = document.getElementById('lightbox-photo-img');
+            const capEl = document.getElementById('lightbox-photo-caption');
+            const counterEl = document.getElementById('lightbox-counter');
+            const dotsEl = document.getElementById('lightbox-dots');
+
+            imgEl.src = photo.src;
+            imgEl.onerror = function () {
+                this.src = `https://placehold.co/900x600/18181d/d4af37?text=YD+visual+${currentPhotoIdx + 1}/${album.photos.length}`;
+            };
+            capEl.textContent = `${album.title} — ${photo.caption}`;
+            counterEl.textContent = `${currentPhotoIdx + 1} / ${album.photos.length}`;
+
+            dotsEl.innerHTML = '';
+            album.photos.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.ariaLabel = `ፎቶ ${idx + 1}`;
+                dot.className = idx === currentPhotoIdx
+                    ? 'w-3 h-3 rounded-full bg-gold scale-110 transition cursor-pointer'
+                    : 'w-2.5 h-2.5 rounded-full bg-zinc-600 hover:bg-zinc-400 transition cursor-pointer';
+                dot.onclick = () => {
+                    currentPhotoIdx = idx;
+                    renderLightboxPhoto();
+                };
+                dotsEl.appendChild(dot);
+            });
+        }
+
+        // Touch swipe support inside the 5-photo album lightbox
+        (function setupSwipeGestures() {
+            let touchStartX = 0;
+            const zone = document.getElementById('lightbox-swipe-zone');
+            if (!zone) return;
+
+            zone.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    touchStartX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+
+            zone.addEventListener('touchend', (e) => {
+                if (!e.changedTouches || e.changedTouches.length === 0) return;
+                const diffX = e.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(diffX) > 40) {
+                    if (diffX < 0) {
+                        nextAlbumPhoto();
+                    } else {
+                        prevAlbumPhoto();
+                    }
+                }
+            }, { passive: true });
+        })();
+
+        // Keyboard navigation for lightbox and Ctrl+Shift+E secret shortcut
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+                e.preventDefault();
+                openPinModal();
+                return;
+            }
+            const lb = document.getElementById('album-lightbox');
+            if (lb && lb.classList.contains('open')) {
+                if (e.key === 'ArrowRight') nextAlbumPhoto();
+                else if (e.key === 'ArrowLeft') prevAlbumPhoto();
+                else if (e.key === 'Escape') closeAlbumLightbox();
+            }
+        });
+
+        // Secret Admin Mode (5 taps on logo or Ctrl+Shift+E, PIN 1234)
+        function handleLogoTap() {
+            logoTapCount += 1;
+            clearTimeout(logoTapTimer);
+            logoTapTimer = setTimeout(() => {
+                logoTapCount = 0;
+            }, 1800);
+
+            if (logoTapCount >= 5) {
+                logoTapCount = 0;
+                openPinModal();
+            }
+        }
+
+        function openPinModal() {
+            const modal = document.getElementById('admin-pin-modal');
+            const input = document.getElementById('admin-pin-input');
+            const err = document.getElementById('admin-pin-error');
+            input.value = '';
+            err.classList.add('hidden');
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closePinModal() {
+            document.getElementById('admin-pin-modal').classList.add('hidden');
+        }
+
+        function verifyAdminPin() {
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            const err = document.getElementById('admin-pin-error');
+            if (pin === ADMIN_PIN) {
+                closePinModal();
+                activateAdminMode();
+            } else {
+                err.classList.remove('hidden');
+            }
+        }
+
+        function activateAdminMode() {
+            isAdminActive = true;
+            document.body.classList.add('admin-editing');
+            document.getElementById('admin-toolbar').classList.remove('hidden');
+            syncAdminEditButtonVisibility();
+            document.querySelectorAll('[data-editable="true"]').forEach((el) => {
+                el.setAttribute('contenteditable', 'true');
+            });
+        }
+
+        function exitAdminMode() {
+            isAdminActive = false;
+            document.body.classList.remove('admin-editing');
+            document.getElementById('admin-toolbar').classList.add('hidden');
+            syncAdminEditButtonVisibility();
+            document.querySelectorAll('[data-editable="true"]').forEach((el) => {
+                el.removeAttribute('contenteditable');
+            });
+        }
+
+        function saveAdminChanges() {
+            const texts = [];
+            document.querySelectorAll('[data-editable="true"]').forEach((el) => {
+                texts.push(el.innerHTML);
+            });
+            const covers = [0, 1, 2].map((i) => {
+                const img = document.getElementById(`album-thumb-${i}`);
+                return img ? img.src : '';
+            });
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    texts,
+                    covers,
+                    albumsData
+                }));
+                const btn = document.getElementById('admin-save-btn');
+                const oldLabel = btn.textContent;
+                btn.textContent = '✅ ተቀምጧል!';
+                setTimeout(() => {
+                    btn.textContent = oldLabel;
+                }, 1500);
+            } catch (e) {
+                // Storage quota guard
+            }
+        }
+
+        function resetAdminChanges() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                window.location.reload();
+            } catch (e) {
+                window.location.reload();
+            }
+        }
+
+        function restoreSavedState() {
+            // Ensure Admin Mode always starts locked on page load for visitor privacy
+            isAdminActive = false;
+            document.body.classList.remove('admin-editing');
+            const toolbar = document.getElementById('admin-toolbar');
+            if (toolbar) toolbar.classList.add('hidden');
+            syncAdminEditButtonVisibility();
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.texts)) {
+                    const editables = document.querySelectorAll('[data-editable="true"]');
+                    editables.forEach((el, idx) => {
+                        if (typeof parsed.texts[idx] === 'string') {
+                            el.innerHTML = parsed.texts[idx];
+                        }
+                    });
+                }
+                if (Array.isArray(parsed.covers)) {
+                    parsed.covers.forEach((src, idx) => {
+                        const img = document.getElementById(`album-thumb-${idx}`);
+                        if (img && src) img.src = src;
+                    });
+                }
+                if (Array.isArray(parsed.albumsData) && parsed.albumsData.length === 3) {
+                    albumsData = parsed.albumsData;
+                }
+            } catch (e) {
+                // Ignore corrupted storage
+            }
+        }
+
+        restoreSavedState();
+    </script>
+</body>
+</html>
